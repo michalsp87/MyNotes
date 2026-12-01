@@ -1,4 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using MyNotes.Api.Domain;
+
+namespace MyNotes.Api.Data.Repositories;
 
 public class NoteRepository(NotesDbContext db) : INoteRepository
 {

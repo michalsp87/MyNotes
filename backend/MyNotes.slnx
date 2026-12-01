@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="MyNotes.Api/MyNotes.Api.csproj" />
+  <Project Path="MyNotes.Api.Tests/MyNotes.Api.Tests.csproj" />
+</Solution>

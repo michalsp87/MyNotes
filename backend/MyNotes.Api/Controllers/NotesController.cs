@@ -1,4 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
+using MyNotes.Api.Contracts;
+using MyNotes.Api.Data.Repositories;
+using MyNotes.Api.Domain;
+
+namespace MyNotes.Api.Controllers;
 
 [ApiController, Route("api/notes")]
 public class NotesController(INoteRepository repo) : ControllerBase

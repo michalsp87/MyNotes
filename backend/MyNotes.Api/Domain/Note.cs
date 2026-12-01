@@ -1,3 +1,5 @@
+namespace MyNotes.Api.Domain;
+
 public class Note
 {
     public Guid Id { get; init; }
