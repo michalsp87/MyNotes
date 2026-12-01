@@ -1,6 +1,6 @@
 version: 2
 updates:
-  # Pakiety NuGet backendu (API + testy)
+  # Backend NuGet packages (API + tests)
   - package-ecosystem: "nuget"
     directory: "/backend"
     schedule:
@@ -11,7 +11,7 @@ updates:
     labels:
       - "dependencies"
     groups:
-      # Pakiety testowe w jednym PR, żeby nie zaśmiecać listy
+      # Group test packages into a single PR to keep the PR list clean
       test-packages:
         patterns:
           - "xunit*"
@@ -21,7 +21,7 @@ updates:
         patterns:
           - "Microsoft.EntityFrameworkCore*"
 
-  # GitHub Actions – zadziała, gdy w repo pojawią się workflowy
+  # GitHub Actions – takes effect once workflows are added to the repo
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

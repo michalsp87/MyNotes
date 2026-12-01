@@ -8,8 +8,8 @@ using Xunit;
 namespace MyNotes.Api.Tests.Architecture;
 
 /// <summary>
-/// Testy architektury: pilnują granic między warstwami API.
-/// Jeśli któryś test nie przechodzi, komunikat zawiera listę typów łamiących regułę.
+/// Architecture tests: enforce the boundaries between API layers.
+/// When a test fails, the message lists the types that break the rule.
 /// </summary>
 public class ArchitectureTests
 {
@@ -23,7 +23,7 @@ public class ArchitectureTests
     private const string EfCore = "Microsoft.EntityFrameworkCore";
     private const string AspNetCore = "Microsoft.AspNetCore";
 
-    // ---------- Granice warstw ----------
+    // ---------- Layer boundaries ----------
 
     [Fact]
     public void Domain_ShouldNotDependOn_AnyOtherLayerOrFramework()
@@ -33,7 +33,7 @@ public class ArchitectureTests
             .ShouldNot().HaveDependencyOnAny(ContractsNs, DataNs, ControllersNs, EfCore, AspNetCore)
             .GetResult();
 
-        AssertSuccess(result, "Domena musi być niezależna od pozostałych warstw, EF Core i ASP.NET Core.");
+        AssertSuccess(result, "Domain must not depend on other layers, EF Core or ASP.NET Core.");
     }
 
     [Fact]
@@ -44,7 +44,7 @@ public class ArchitectureTests
             .ShouldNot().HaveDependencyOnAny(DataNs, ControllersNs, EfCore)
             .GetResult();
 
-        AssertSuccess(result, "DTO (Contracts) nie mogą znać warstwy danych ani kontrolerów.");
+        AssertSuccess(result, "Contracts (DTOs) must not depend on the data layer or controllers.");
     }
 
     [Fact]
@@ -55,7 +55,7 @@ public class ArchitectureTests
             .ShouldNot().HaveDependencyOnAny(ControllersNs, ContractsNs, AspNetCore)
             .GetResult();
 
-        AssertSuccess(result, "Warstwa danych nie może zależeć od warstwy HTTP (kontrolery, DTO, ASP.NET Core).");
+        AssertSuccess(result, "Data layer must not depend on the HTTP layer (controllers, DTOs, ASP.NET Core).");
     }
 
     [Fact]
@@ -66,7 +66,7 @@ public class ArchitectureTests
             .ShouldNot().HaveDependencyOnAny(EfCore, $"{DataNs}.NotesDbContext")
             .GetResult();
 
-        AssertSuccess(result, "Kontrolery mają korzystać z repozytoriów, nie z DbContext / EF Core.");
+        AssertSuccess(result, "Controllers must use repositories, not DbContext / EF Core.");
     }
 
     [Fact]
@@ -77,10 +77,10 @@ public class ArchitectureTests
             .ShouldNot().HaveDependencyOn(typeof(NoteRepository).FullName!)
             .GetResult();
 
-        AssertSuccess(result, "Kontrolery mają wstrzykiwać INoteRepository, a nie konkretną implementację.");
+        AssertSuccess(result, "Controllers must inject INoteRepository, not a concrete implementation.");
     }
 
-    // ---------- Konwencje ----------
+    // ---------- Conventions ----------
 
     [Fact]
     public void ApiControllers_ShouldHaveControllerSuffix_AndLiveInControllersNamespace()
@@ -91,7 +91,7 @@ public class ArchitectureTests
             .And().ResideInNamespace(ControllersNs)
             .GetResult();
 
-        AssertSuccess(result, "Kontrolery muszą mieć sufiks 'Controller' i leżeć w namespace Controllers.");
+        AssertSuccess(result, "Controllers must end with 'Controller' and live in the Controllers namespace.");
     }
 
     [Fact]
@@ -102,7 +102,7 @@ public class ArchitectureTests
             .Should().HaveNameEndingWith("Repository")
             .GetResult();
 
-        AssertSuccess(result, "Implementacje repozytoriów muszą mieć sufiks 'Repository'.");
+        AssertSuccess(result, "Repository implementations must end with 'Repository'.");
     }
 
     [Fact]
@@ -113,13 +113,13 @@ public class ArchitectureTests
             .Should().HaveNameStartingWith("I")
             .GetResult();
 
-        AssertSuccess(result, "Nazwy interfejsów muszą zaczynać się od 'I'.");
+        AssertSuccess(result, "Interface names must start with 'I'.");
     }
 
     private static void AssertSuccess(TestResult result, string rule)
     {
         var failing = result.FailingTypeNames ?? [];
         Assert.True(result.IsSuccessful,
-            $"{rule}\nTypy łamiące regułę:\n - {string.Join("\n - ", failing)}");
+            $"{rule}\nFailing types:\n - {string.Join("\n - ", failing)}");
     }
 }

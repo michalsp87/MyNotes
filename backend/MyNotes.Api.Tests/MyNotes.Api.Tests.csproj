@@ -9,7 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Potrzebne, żeby w testach używać typów ASP.NET Core (np. ControllerBase). -->
+    <!-- Required to use ASP.NET Core types (e.g. ControllerBase) in tests. -->
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
