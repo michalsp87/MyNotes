@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using MyNotes.Api.Data;
+using MyNotes.Api.Data.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 

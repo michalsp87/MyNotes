@@ -1,0 +1,31 @@
+name: Backend CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup .NET 11 SDK
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "11.0.x"
+
+      - name: Restore
+        run: dotnet restore backend/MyNotes.slnx
+
+      - name: Build
+        run: dotnet build backend/MyNotes.slnx -c Release --no-restore
+
+      - name: Test
+        run: dotnet test backend/MyNotes.slnx -c Release --no-build

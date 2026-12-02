@@ -1,0 +1,28 @@
+version: 2
+updates:
+  # Backend NuGet packages (API + tests)
+  - package-ecosystem: "nuget"
+    directory: "/backend"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      timezone: "Europe/Warsaw"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+    groups:
+      # Group test packages into a single PR to keep the PR list clean
+      test-packages:
+        patterns:
+          - "xunit*"
+          - "Microsoft.NET.Test.Sdk"
+          - "NetArchTest*"
+      ef-core:
+        patterns:
+          - "Microsoft.EntityFrameworkCore*"
+
+  # GitHub Actions – takes effect once workflows are added to the repo
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
