@@ -1,0 +1,50 @@
+name: CodeQL
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '30 3 * * 1'   # co poniedziałek 03:30 UTC
+  workflow_dispatch:
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write   # wysyłanie wyników do zakładki Security
+      packages: read
+      actions: read
+      contents: read
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # C# skanowany bez budowania - nie potrzeba SDK .NET 11
+          - language: csharp
+            build-mode: none
+          # Skan samych plików workflow GitHub Actions
+          - language: actions
+            build-mode: none
+          # Odkomentuj, gdy w repo pojawi się frontend/ (React):
+          # - language: javascript-typescript
+          #   build-mode: none
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+          queries: security-extended
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:${{ matrix.language }}"
