@@ -1,0 +1,74 @@
+name: Mobile – build debug APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "mobile/**"
+      - ".github/workflows/mobile-build-apk.yml"
+  pull_request:
+    paths:
+      - "mobile/**"
+      - ".github/workflows/mobile-build-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: mobile
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+          cache-dependency-path: |
+            mobile/*.gradle*
+            mobile/**/*.gradle*
+            mobile/gradle/wrapper/gradle-wrapper.properties
+            mobile/gradle/libs.versions.toml
+
+      - name: Install Android SDK platform 37.0
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0"'
+
+      # The stable debug key keeps APKs installable as updates over each other.
+      # It is required on main; on pull requests a missing secret only produces a warning
+      # and Gradle falls back to an auto-generated debug key.
+      - name: Restore app signing key
+        env:
+          MY_NOTES_DEBUG_KEYSTORE: ${{ secrets.MY_NOTES_DEBUG_KEYSTORE }}
+        run: |
+          if [[ -z "$MY_NOTES_DEBUG_KEYSTORE" ]]; then
+            if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+              echo "::warning::Missing MY_NOTES_DEBUG_KEYSTORE secret – building with a temporary debug key."
+              exit 0
+            fi
+            echo "::error::Missing MY_NOTES_DEBUG_KEYSTORE repository secret."
+            exit 1
+          fi
+          install -d -m 700 "$HOME/.android"
+          umask 077
+          printf '%s' "$MY_NOTES_DEBUG_KEYSTORE" | base64 --decode > "$HOME/.android/debug.keystore"
+
+      - name: Build debug APK
+        run: ./gradlew --no-daemon :app:assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-notes-debug
+          path: mobile/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
