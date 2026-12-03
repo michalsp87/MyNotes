@@ -44,19 +44,17 @@ jobs:
         run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0"'
 
       # The stable debug key keeps APKs installable as updates over each other.
-      # It is required on main; on pull requests a missing secret only produces a warning
-      # and Gradle falls back to an auto-generated debug key.
+      # TEMPORARY: until the MY_NOTES_DEBUG_KEYSTORE secret is added to this repository,
+      # a missing secret only produces a warning (also on main) and Gradle falls back
+      # to an auto-generated debug key. Such APKs cannot be installed as an update
+      # over an APK signed with the stable key.
       - name: Restore app signing key
         env:
           MY_NOTES_DEBUG_KEYSTORE: ${{ secrets.MY_NOTES_DEBUG_KEYSTORE }}
         run: |
           if [[ -z "$MY_NOTES_DEBUG_KEYSTORE" ]]; then
-            if [[ "${{ github.event_name }}" == "pull_request" ]]; then
-              echo "::warning::Missing MY_NOTES_DEBUG_KEYSTORE secret – building with a temporary debug key."
-              exit 0
-            fi
-            echo "::error::Missing MY_NOTES_DEBUG_KEYSTORE repository secret."
-            exit 1
+            echo "::warning::Missing MY_NOTES_DEBUG_KEYSTORE secret – building with a temporary debug key."
+            exit 0
           fi
           install -d -m 700 "$HOME/.android"
           umask 077
