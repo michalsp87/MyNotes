@@ -1,1 +1,0 @@
-Use kotlin for mobile
