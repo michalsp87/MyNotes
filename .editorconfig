@@ -1,0 +1,6 @@
+root = true
+
+[backend/**/*.cs]
+dotnet_diagnostic.CA1502.severity = warning
+dotnet_diagnostic.IDE0044.severity = warning
+dotnet_diagnostic.IDE0059.severity = warning
