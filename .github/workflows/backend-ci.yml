@@ -3,8 +3,18 @@ name: Backend CI
 on:
   pull_request:
     types: [opened, synchronize, reopened]
+    paths:
+      - 'backend/**'
+      - 'global.json'
+      - '.editorconfig'
+      - '.github/workflows/backend-ci.yml'
   push:
     branches: [main]
+    paths:
+      - 'backend/**'
+      - 'global.json'
+      - '.editorconfig'
+      - '.github/workflows/backend-ci.yml'
 
 permissions:
   contents: read
