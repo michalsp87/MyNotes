@@ -1,6 +1,7 @@
 <Project>
 
   <PropertyGroup>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <!-- Strict only in Release (used by CI); Debug stays relaxed for local experimenting. -->
     <TreatWarningsAsErrors Condition="'$(Configuration)' == 'Release'">true</TreatWarningsAsErrors>
     <!-- Obsolete APIs (e.g. after package updates) should not break the build. -->
